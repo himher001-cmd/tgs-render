@@ -1,0 +1,44 @@
+name: Render
+# Started by n8n (TGS 3. Render) with the slides to render. The job input is gzip + base64 JSON:
+# { "jobId": "...", "slides": [ { "name": "TGS-...#1", "source": { RenderScript } } ] }
+on:
+  workflow_dispatch:
+    inputs:
+      job_id:
+        description: Job id (echoed back with the results)
+        required: true
+      job:
+        description: gzip + base64 job JSON
+        required: true
+
+concurrency:
+  group: render-${{ inputs.job_id }}
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Cache the browser
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: pw-${{ runner.os }}-1.63.0
+      - run: npm ci --omit=dev
+      - run: npx playwright install --with-deps chromium
+      - name: Unpack the job
+        env:
+          JOB: ${{ inputs.job }}
+        run: printf '%s' "$JOB" | base64 -d | gunzip > job.json
+      - name: Render
+        run: node src/render.mjs job.json out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: render-${{ inputs.job_id }}
+          path: out/*.jpg
+          retention-days: 3

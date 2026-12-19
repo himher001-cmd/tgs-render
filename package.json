@@ -1,0 +1,16 @@
+{
+  "name": "tgs-render",
+  "private": true,
+  "type": "module",
+  "description": "Renders The Gospel Scene's post images (RenderScript JSON to JPEG) on GitHub Actions.",
+  "scripts": {
+    "render": "node src/render.mjs"
+  },
+  "dependencies": {
+    "playwright": "1.63.0"
+  },
+  "devDependencies": {
+    "@fontsource/instrument-sans": "5.3.0",
+    "@fontsource/instrument-serif": "5.3.0"
+  }
+}
