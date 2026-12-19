@@ -1,0 +1,27 @@
+{
+  "jobId": "20261219-test-awards",
+  "results": [
+    {
+      "name": "TGS-20261201-SFA-UK#1",
+      "url": "https://raw.githubusercontent.com/himher001-cmd/tgs-render/media/media/20261219-test-awards/01.jpg",
+      "error": ""
+    },
+    {
+      "name": "TGS-20261201-SFA-UK#2",
+      "url": "https://raw.githubusercontent.com/himher001-cmd/tgs-render/media/media/20261219-test-awards/02.jpg",
+      "error": ""
+    },
+    {
+      "name": "TGS-20261201-SFA-UK#3",
+      "url": "https://raw.githubusercontent.com/himher001-cmd/tgs-render/media/media/20261219-test-awards/03.jpg",
+      "error": ""
+    },
+    {
+      "name": "TGS-20261201-SFA-UK#4",
+      "url": "https://raw.githubusercontent.com/himher001-cmd/tgs-render/media/media/20261219-test-awards/04.jpg",
+      "error": ""
+    }
+  ],
+  "done": true,
+  "renderedAt": "2026-12-19T08:59:38.485Z"
+}
