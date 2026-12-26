@@ -1,10 +1,11 @@
 // Renders a job of RenderScript documents to JPEGs: node src/render.mjs job.json outDir
-// job.json: { "jobId": "...", "slides": [ { "name": "TGS-...#1", "source": { RenderScript } }, ... ] }
+// job.json: { "jobId": "...", "slides": [ { "name": "TGS-...#1", "source": { RenderScript } } or { "name", "template_id", "modifications" }, ... ] }
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 import { toHtml } from './renderscript.mjs';
+import { fillTemplate } from './templates.mjs';
 
 const [, , jobPath, outDir = 'out'] = process.argv;
 const job = JSON.parse(fs.readFileSync(jobPath, 'utf8'));
@@ -14,7 +15,7 @@ const browser = await chromium.launch();
 const results = [];
 try {
   for (const [i, slide] of job.slides.entries()) {
-    const doc = slide.source;
+    const doc = slide.source || fillTemplate(slide.template_id, slide.modifications);
     const W = doc.width || 1080, H = doc.height || 1350;
     const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
     // Loaded from a file so local fonts work in tests; remote fonts and images load the same way
