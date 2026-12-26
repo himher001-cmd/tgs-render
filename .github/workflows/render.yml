@@ -1,15 +1,17 @@
 name: Render
-# Started by n8n (TGS 3. Render) with the slides to render. The job input is gzip + base64 JSON:
+# Started by n8n (TGS 3. Render). n8n first saves the job as jobs/<job_id>.json on the "jobs" branch:
 # { "jobId": "...", "slides": [ { "name": "TGS-...#1", "source": { RenderScript } } ] }
+# Results (one public image link per slide) go to media/<job_id>/results.json on the "media" branch.
 on:
   workflow_dispatch:
     inputs:
       job_id:
-        description: Job id (echoed back with the results)
+        description: Job id (the file name under jobs/ on the jobs branch)
         required: true
       job:
-        description: gzip + base64 job JSON
-        required: true
+        description: Optional gzip + base64 job JSON instead of the jobs branch file
+        required: false
+        default: ''
 
 concurrency:
   group: render-${{ inputs.job_id }}
@@ -34,10 +36,18 @@ jobs:
           key: pw-${{ runner.os }}-1.63.0
       - run: npm ci --omit=dev
       - run: npx playwright install --with-deps chromium
-      - name: Unpack the job
+      - name: Get the job
         env:
           JOB: ${{ inputs.job }}
-        run: printf '%s' "$JOB" | base64 -d | gunzip > job.json
+          JOB_ID: ${{ inputs.job_id }}
+        run: |
+          [[ "$JOB_ID" =~ ^[A-Za-z0-9_-]{1,80}$ ]] || { echo "Bad job id" >&2; exit 1; }
+          if [ -n "$JOB" ]; then
+            printf '%s' "$JOB" | base64 -d | gunzip > job.json
+          else
+            git fetch --quiet --depth 1 origin jobs
+            git show "origin/jobs:jobs/$JOB_ID.json" > job.json
+          fi
       - name: Render
         run: node src/render.mjs job.json out
       - name: Publish the images
@@ -45,3 +55,9 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           JOB_ID: ${{ inputs.job_id }}
         run: bash src/publish.sh "$JOB_ID" out
+      - name: Tell n8n the render failed
+        if: failure()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          JOB_ID: ${{ inputs.job_id }}
+        run: bash src/publish.sh "$JOB_ID" out --failed

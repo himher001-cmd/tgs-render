@@ -2,7 +2,7 @@
 # Saves the rendered JPEGs on the public "media" branch so Instagram can load them, and writes results.json
 # (one public link per slide, in order) for n8n to collect. Retries if another render pushed at the same time.
 set -euo pipefail
-JOB_ID="$1"; OUT="${2:-out}"
+JOB_ID="$1"; OUT="${2:-out}"; FAILED="${3:-}"
 [[ "$JOB_ID" =~ ^[A-Za-z0-9_-]{1,80}$ ]] || { echo "Bad job id" >&2; exit 1; }
 REPO="${GITHUB_REPOSITORY}"
 BASE="https://raw.githubusercontent.com/${REPO}/media/media/${JOB_ID}"
@@ -16,6 +16,11 @@ else
   git -C "$WORK" remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${REPO}.git"
 fi
 mkdir -p "$WORK/media/$JOB_ID"
+if [ -n "$FAILED" ]; then
+  # Something broke before the images were saved: write a results file n8n can read, so it stops waiting
+  RUN_URL="https://github.com/${REPO}/actions/runs/${GITHUB_RUN_ID:-0}"
+  printf '{"jobId":"%s","done":true,"failed":true,"error":"Render failed on GitHub, see %s","results":[]}\n' "$JOB_ID" "$RUN_URL" > "$WORK/media/$JOB_ID/results.json"
+else
 cp "$OUT"/*.jpg "$WORK/media/$JOB_ID/"
 node -e '
   const fs = require("fs"); const [out, base, dest] = process.argv.slice(1);
@@ -24,6 +29,7 @@ node -e '
   r.done = true; r.renderedAt = new Date().toISOString();
   fs.writeFileSync(dest, JSON.stringify(r, null, 2));
 ' "$OUT" "$BASE" "$WORK/media/$JOB_ID/results.json"
+fi
 # Keep three weeks of images: Instagram only needs them until the post is published
 # (job ids start with the date, YYYYMMDD)
 CUTOFF="$(date -u -d '21 days ago' +%Y%m%d)"
