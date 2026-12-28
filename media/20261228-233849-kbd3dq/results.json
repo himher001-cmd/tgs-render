@@ -1,0 +1,17 @@
+{
+  "jobId": "20261228-233849-kbd3dq",
+  "results": [
+    {
+      "name": "TGS-20261228-UK#1",
+      "url": "https://raw.githubusercontent.com/himher001-cmd/tgs-render/media/media/20261228-233849-kbd3dq/01.jpg",
+      "error": ""
+    },
+    {
+      "name": "TGS-20261228-NA#1",
+      "url": "https://raw.githubusercontent.com/himher001-cmd/tgs-render/media/media/20261228-233849-kbd3dq/02.jpg",
+      "error": ""
+    }
+  ],
+  "done": true,
+  "renderedAt": "2026-12-28T23:40:03.358Z"
+}
