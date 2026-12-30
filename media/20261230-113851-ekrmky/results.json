@@ -1,0 +1,17 @@
+{
+  "jobId": "20261230-113851-ekrmky",
+  "results": [
+    {
+      "name": "TGS-20261230-NG#1",
+      "url": "https://raw.githubusercontent.com/himher001-cmd/tgs-render/media/media/20261230-113851-ekrmky/01.jpg",
+      "error": ""
+    },
+    {
+      "name": "TGS-20261230-UK#1",
+      "url": "https://raw.githubusercontent.com/himher001-cmd/tgs-render/media/media/20261230-113851-ekrmky/02.jpg",
+      "error": ""
+    }
+  ],
+  "done": true,
+  "renderedAt": "2026-12-30T11:39:25.972Z"
+}
